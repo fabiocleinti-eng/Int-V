@@ -1,0 +1,26 @@
+{
+  "name": "ms-pagamentos",
+  "version": "1.0.0",
+  "description": "Microsserviço de pagamentos — NeloreBurguer",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fastify/jwt": "^10.0.0",
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.7.2",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.8.4",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.22.3"
+  },
+  "devDependencies": {
+    "prisma": "^5.22.0"
+  }
+}

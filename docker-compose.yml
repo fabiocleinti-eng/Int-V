@@ -1,0 +1,94 @@
+services:
+  ms-usuarios:
+    build: ./ProjetoIntegradorMicroServi-o
+    container_name: ms-usuarios
+    env_file:
+      - ./ProjetoIntegradorMicroServi-o/.env
+    ports:
+      - "3002:3002"
+    restart: unless-stopped
+
+  ms-restaurantes:
+    build: ./API-restaurantes-e-cardapios
+    container_name: ms-restaurantes
+    env_file:
+      - ./API-restaurantes-e-cardapios/.env
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+
+  ms-entregadores:
+    build: ./delivery-entregador
+    container_name: ms-entregadores
+    env_file:
+      - ./delivery-entregador/.env
+    environment:
+      MS_USUARIOS_URL: http://ms-usuarios:3002
+      MS_RESTAURANTES_URL: http://ms-restaurantes:3001
+      MS_ENTREGADORES_URL: http://ms-entregadores:3004
+      MS_PAGAMENTOS_URL: http://ms-pagamentos:3005
+    ports:
+      - "3004:3004"
+    restart: unless-stopped
+
+  ms-pagamentos:
+    build: ./Pagamentos-main
+    container_name: ms-pagamentos
+    env_file:
+      - ./Pagamentos-main/.env
+    environment:
+      MS_PEDIDOS_URL: http://ms-pedidos:3003
+    ports:
+      - "3005:3005"
+    restart: unless-stopped
+
+  ms-pedidos:
+    build: ./ms-pedidos
+    container_name: ms-pedidos
+    env_file:
+      - ./ms-pedidos/.env
+    environment:
+      MS_USUARIOS_URL: http://ms-usuarios:3002
+      MS_RESTAURANTES_URL: http://ms-restaurantes:3001
+      MS_ENTREGADORES_URL: http://ms-entregadores:3004
+      MS_PAGAMENTOS_URL: http://ms-pagamentos:3005
+    ports:
+      - "3003:3003"
+    depends_on:
+      - ms-usuarios
+      - ms-restaurantes
+      - ms-entregadores
+      - ms-pagamentos
+    restart: unless-stopped
+
+  gateway:
+    build: ./Gateway-Integrador-V/gateway
+    container_name: gateway
+    env_file:
+      - ./Gateway-Integrador-V/gateway/.env
+    environment:
+      UPSTREAM_USUARIOS: http://ms-usuarios:3002
+      UPSTREAM_RESTAURANTES: http://ms-restaurantes:3001
+      UPSTREAM_PEDIDOS: http://ms-pedidos:3003
+      UPSTREAM_ENTREGADORES: http://ms-entregadores:3004
+      UPSTREAM_PAGAMENTOS: http://ms-pagamentos:3005
+    ports:
+      - "3080:3080"
+    depends_on:
+      - ms-usuarios
+      - ms-restaurantes
+      - ms-pedidos
+      - ms-entregadores
+      - ms-pagamentos
+    restart: unless-stopped
+
+  frontend:
+    build: ./NeloreBurguer
+    container_name: nelore-frontend
+    env_file:
+      - ./NeloreBurguer/.env
+    ports:
+      - "5173:5173"
+    depends_on:
+      - gateway
+    restart: unless-stopped
